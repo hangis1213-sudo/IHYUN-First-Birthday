@@ -60,8 +60,6 @@ h2 {
 .grid {
   width: 100%;
   height: 100%;
-
-  /* 기존 6열 × 2행 유지 */
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -98,7 +96,7 @@ h2 {
   border-radius: 4px;
 }
 
-/* 마지막 12번째 타이틀 셀 */
+/* 12번째 타이틀 칸은 처음부터 표시 */
 .title-cell {
   background: linear-gradient(
     145deg,
@@ -114,6 +112,9 @@ h2 {
 
   text-align: center;
   padding: 5px;
+
+  opacity: 1;
+  transition: none;
 }
 
 .title-content {
@@ -243,7 +244,6 @@ const infos = [];
 let db;
 let timer = null;
 
-/* 상태 메시지 */
 function message(text) {
   status.textContent = text;
 }
@@ -359,7 +359,7 @@ for (let i = 0; i < MONTHS; i++) {
   month.className = "month";
   month.textContent = (i + 1) + "개월";
 
-  /* 업로드 */
+  /* 영상 업로드 */
   input.addEventListener("change", async () => {
     const file = input.files[0];
 
@@ -390,7 +390,7 @@ for (let i = 0; i < MONTHS; i++) {
     }
   });
 
-  /* 삭제 */
+  /* 영상 삭제 */
   remove.addEventListener("click", async () => {
     if (!db) return;
 
@@ -428,7 +428,7 @@ for (let i = 0; i < MONTHS; i++) {
   infos.push(info);
 }
 
-/* 12번째 칸: 이현이의 히스토리 */
+/* 12번째 칸: 처음부터 고정 표시되는 타이틀 */
 const titleCell = document.createElement("div");
 titleCell.className = "cell title-cell";
 
@@ -505,11 +505,12 @@ function reset() {
     } catch (e) {}
   });
 
+  /* 영상 셀만 초기화 */
   cells.forEach(c => {
     c.classList.remove("active");
   });
 
-  titleCell.classList.remove("active");
+  /* 타이틀은 계속 표시 */
 }
 
 /* 해당 개월 영상 표시 및 재생 */
@@ -544,8 +545,7 @@ document.getElementById("play")
       clearInterval(timer);
       timer = null;
 
-      /* 11개월 영상 다음 타이틀 표시 */
-      titleCell.classList.add("active");
+      message("11개월 성장 영상 재생이 완료됐습니다.");
 
       return;
     }
@@ -565,12 +565,15 @@ document.getElementById("all")
     showMonth(i);
   }
 
-  titleCell.classList.add("active");
+  message("전체 성장 영상을 표시하고 있습니다.");
 });
 
 /* 처음으로 */
 document.getElementById("reset")
-.addEventListener("click", reset);
+.addEventListener("click", () => {
+  reset();
+  message("처음 화면으로 돌아왔습니다.");
+});
 
 /* 전체화면 */
 document.getElementById("full")
