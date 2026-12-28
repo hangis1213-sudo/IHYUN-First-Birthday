@@ -2,133 +2,139 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
 
-<title>이현이의 첫 번째 생일</title>
+<title>이현이 성장 영상</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:15px;
+ background:#f7f1e9;
+ color:#594536;
+ font-family:Arial,sans-serif;
 }
 
-body {
-  margin: 0;
-  padding: 15px;
-  background: #f7f1e9;
-  color: #594536;
-  font-family: Arial, sans-serif;
+.container{
+ max-width:1100px;
+ margin:auto;
 }
 
-h2 {
-  text-align: center;
-  font-size: 22px;
+h2{text-align:center}
+
+.upload{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:8px;
+ margin-bottom:20px;
 }
 
-.container {
-  max-width: 1100px;
-  margin: auto;
+.upload label{
+ background:#eee2d5;
+ padding:10px;
+ border-radius:8px;
+ font-size:13px;
 }
 
-.upload {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 20px;
+.upload input{
+ width:100%;
+ margin-top:5px;
+ font-size:12px;
 }
 
-.upload label {
-  background: #eee2d5;
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 13px;
+.screen{
+ width:100%;
+ aspect-ratio:16/9;
+ background:#e7d9c8;
+ border-radius:12px;
+ overflow:hidden;
 }
 
-.upload input {
-  width: 100%;
-  font-size: 12px;
-  margin-top: 5px;
+.grid{
+ width:100%;
+ height:100%;
+ display:grid;
+ grid-template-columns:repeat(6,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(0,1fr));
+ gap:3px;
 }
 
-.screen {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #e7d9c8;
-  border-radius: 12px;
-  overflow: hidden;
+.cell{
+ position:relative;
+ background:#d8c5b4;
+ opacity:0;
+ transition:opacity .5s;
+ overflow:hidden;
 }
 
-.grid {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 3px;
+.cell.active{opacity:1}
+
+.cell video{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ background:#2c241f;
 }
 
-.cell {
-  position: relative;
-  background: #d8c5b4;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  overflow: hidden;
+.month{
+ position:absolute;
+ bottom:4px;
+ left:4px;
+ background:#0009;
+ color:white;
+ padding:3px 5px;
+ font-size:11px;
+ border-radius:4px;
 }
 
-.cell.active {
-  opacity: 1;
+.controls{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:20px 0;
 }
 
-.cell video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #2c241f;
-}
-
-.month {
-  position: absolute;
-  bottom: 4px;
-  left: 4px;
-  background: rgba(0,0,0,0.55);
-  color: white;
-  padding: 3px 5px;
-  border-radius: 4px;
-  font-size: 11px;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin: 20px 0;
-}
-
-button {
-  background: #795c48;
-  color: white;
-  border: none;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  cursor: pointer;
+button{
+ background:#795c48;
+ color:white;
+ border:0;
+ padding:11px 14px;
+ border-radius:8px;
+ cursor:pointer;
 }
 
 button:focus-visible,
-input:focus-visible {
-  outline: 3px solid #2879bd;
+input:focus-visible{
+ outline:3px solid #267ab4;
 }
 
-.status {
-  font-size: 13px;
-  text-align: center;
-  margin: 12px 0;
+.status{
+ text-align:center;
+ font-size:13px;
+ margin:15px;
+ white-space:pre-wrap;
 }
 
-@media (max-width: 600px) {
-  .upload {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.saved{
+ color:#267347;
+ font-weight:bold;
+}
+
+.delete{
+ background:#a64e4e;
+ margin-top:5px;
+ padding:5px 8px;
+ font-size:11px;
+}
+
+@media(max-width:600px){
+ .upload{
+  grid-template-columns:repeat(2,1fr);
+ }
 }
 </style>
 </head>
@@ -142,175 +148,307 @@ input:focus-visible {
 <div class="upload" id="upload"></div>
 
 <div class="screen" id="screen">
-  <div class="grid" id="grid"></div>
+ <div class="grid" id="grid"></div>
 </div>
 
 <div class="controls">
-  <button id="play">▶ 순차 재생</button>
-  <button id="all">▦ 전체 보기</button>
-  <button id="reset">↺ 처음으로</button>
-  <button id="fullscreen">⛶ 전체화면</button>
+ <button id="play">▶ 순차 재생</button>
+ <button id="all">▦ 전체 보기</button>
+ <button id="reset">↺ 처음으로</button>
+ <button id="full">⛶ 전체화면</button>
 </div>
 
 <div class="status" id="status">
-  1개월 영상부터 선택해 주세요.
+ 저장된 영상을 확인하는 중입니다.
 </div>
 
 </div>
 
 <script>
-const upload = document.getElementById("upload");
-const grid = document.getElementById("grid");
-const status = document.getElementById("status");
+const upload=document.getElementById("upload");
+const grid=document.getElementById("grid");
+const status=document.getElementById("status");
 
-const videos = [];
-const cells = [];
-const urls = [];
+const videos=[];
+const cells=[];
+const urls=Array(12).fill(null);
+const infos=[];
 
-let timer = null;
+let db;
+let timer=null;
 
-for (let i = 0; i < 12; i++) {
-
-  const label = document.createElement("label");
-  label.textContent = (i + 1) + "개월";
-
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = "video/*,.mp4,.mov,.m4v";
-
-  const cell = document.createElement("div");
-  cell.className = "cell";
-
-  const video = document.createElement("video");
-  video.muted = true;
-  video.loop = true;
-  video.playsInline = true;
-  video.preload = "metadata";
-
-  const month = document.createElement("span");
-  month.className = "month";
-  month.textContent = (i + 1) + "개월";
-
-  input.addEventListener("change", function() {
-
-    const file = this.files[0];
-    if (!file) return;
-
-    if (urls[i]) {
-      URL.revokeObjectURL(urls[i]);
-    }
-
-    urls[i] = URL.createObjectURL(file);
-    video.src = urls[i];
-
-    status.textContent =
-      (i + 1) + "개월 영상 선택 완료";
-
-  });
-
-  label.appendChild(input);
-  upload.appendChild(label);
-
-  cell.appendChild(video);
-  cell.appendChild(month);
-  grid.appendChild(cell);
-
-  videos.push(video);
-  cells.push(cell);
+function message(text){
+ status.textContent=text;
 }
 
-function reset() {
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(
+   "IhyunPrivateVideos",1
+  );
 
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
-  }
+  request.onupgradeneeded=()=>{
+   const database=request.result;
+   if(!database.objectStoreNames.contains("videos")){
+    database.createObjectStore("videos");
+   }
+  };
 
-  videos.forEach(function(video) {
-    video.pause();
-    try {
-      video.currentTime = 0;
-    } catch (e) {}
-  });
+  request.onsuccess=()=>{
+   db=request.result;
+   resolve();
+  };
 
-  cells.forEach(function(cell) {
-    cell.classList.remove("active");
-  });
+  request.onerror=()=>reject(request.error);
+ });
 }
 
-async function showMonth(i) {
+function saveVideo(month,file){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("videos","readwrite");
+  tx.objectStore("videos").put(file,month);
 
-  cells[i].classList.add("active");
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
 
-  if (videos[i].src) {
-    try {
-      await videos[i].play();
-    } catch (e) {
-      status.textContent =
-        (i + 1) + "개월 재생 제한: " + e.message;
-    }
+function getVideo(month){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("videos","readonly");
+  const req=tx.objectStore("videos").get(month);
+
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function deleteVideo(month){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("videos","readwrite");
+  tx.objectStore("videos").delete(month);
+
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+function connectVideo(index,file){
+ const video=videos[index];
+
+ if(urls[index]){
+  URL.revokeObjectURL(urls[index]);
+ }
+
+ video.pause();
+ urls[index]=URL.createObjectURL(file);
+ video.src=urls[index];
+
+ infos[index].textContent="✅ 저장됨";
+ infos[index].className="saved";
+}
+
+for(let i=0;i<12;i++){
+
+ const label=document.createElement("label");
+
+ const title=document.createElement("div");
+ title.textContent=(i+1)+"개월";
+
+ const input=document.createElement("input");
+ input.type="file";
+ input.accept="video/*,.mp4,.mov,.m4v";
+
+ const info=document.createElement("div");
+ info.textContent="미선택";
+
+ const remove=document.createElement("button");
+ remove.textContent="영상 삭제";
+ remove.className="delete";
+ remove.type="button";
+
+ const cell=document.createElement("div");
+ cell.className="cell";
+
+ const video=document.createElement("video");
+ video.muted=true;
+ video.loop=true;
+ video.playsInline=true;
+ video.preload="metadata";
+
+ const month=document.createElement("span");
+ month.className="month";
+ month.textContent=(i+1)+"개월";
+
+ input.addEventListener("change",async()=>{
+  const file=input.files[0];
+  if(!file)return;
+
+  if(!db){
+   message("저장소를 사용할 수 없습니다.");
+   return;
   }
+
+  try{
+   info.textContent="저장 중...";
+   await saveVideo(i+1,file);
+   connectVideo(i,file);
+
+   message(
+    (i+1)+"개월 영상이 기기에 저장됐습니다."
+   );
+  }catch(e){
+   info.textContent="저장 실패";
+   message(
+    "저장 실패: "+e.message+
+    "\n저장 공간이나 브라우저 정책을 확인하세요."
+   );
+  }
+ });
+
+ remove.addEventListener("click",async()=>{
+  if(!db)return;
+
+  try{
+   await deleteVideo(i+1);
+
+   video.pause();
+   video.removeAttribute("src");
+   video.load();
+
+   if(urls[i]){
+    URL.revokeObjectURL(urls[i]);
+    urls[i]=null;
+   }
+
+   info.textContent="미선택";
+   info.className="";
+   input.value="";
+
+   message((i+1)+"개월 영상 삭제 완료");
+  }catch(e){
+   message("삭제 실패: "+e.message);
+  }
+ });
+
+ label.append(title,input,info,remove);
+ upload.appendChild(label);
+
+ cell.append(video,month);
+ grid.appendChild(cell);
+
+ videos.push(video);
+ cells.push(cell);
+ infos.push(info);
+}
+
+async function loadSavedVideos(){
+ try{
+  await openDB();
+
+  let count=0;
+
+  for(let i=0;i<12;i++){
+   const file=await getVideo(i+1);
+
+   if(file){
+    connectVideo(i,file);
+    count++;
+   }
+  }
+
+  message(
+   "저장된 영상 "+count+
+   "개를 불러왔습니다."
+  );
+
+ }catch(e){
+  message(
+   "브라우저 저장소를 열 수 없습니다: "+
+   e.message
+  );
+ }
+}
+
+function reset(){
+ if(timer){
+  clearInterval(timer);
+  timer=null;
+ }
+
+ videos.forEach(v=>{
+  v.pause();
+  try{v.currentTime=0}catch(e){}
+ });
+
+ cells.forEach(c=>{
+  c.classList.remove("active");
+ });
+}
+
+async function showMonth(i){
+ cells[i].classList.add("active");
+
+ if(videos[i].src){
+  try{
+   await videos[i].play();
+  }catch(e){
+   message(
+    (i+1)+"개월 재생 제한: "+e.message
+   );
+  }
+ }
 }
 
 document.getElementById("play")
-.addEventListener("click", function() {
+.addEventListener("click",()=>{
+ reset();
 
-  reset();
+ let index=0;
+ showMonth(index++);
 
-  let index = 0;
+ timer=setInterval(()=>{
+  if(index>=12){
+   clearInterval(timer);
+   timer=null;
+   return;
+  }
 
-  showMonth(index);
-  index++;
-
-  timer = setInterval(function() {
-
-    if (index >= 12) {
-      clearInterval(timer);
-      timer = null;
-      return;
-    }
-
-    showMonth(index);
-    index++;
-
-  }, 3000);
-
+  showMonth(index++);
+ },3000);
 });
 
 document.getElementById("all")
-.addEventListener("click", function() {
+.addEventListener("click",()=>{
+ reset();
 
-  reset();
-
-  for (let i = 0; i < 12; i++) {
-    showMonth(i);
-  }
-
+ for(let i=0;i<12;i++){
+  showMonth(i);
+ }
 });
 
 document.getElementById("reset")
-.addEventListener("click", reset);
+.addEventListener("click",reset);
 
-document.getElementById("fullscreen")
-.addEventListener("click", async function() {
+document.getElementById("full")
+.addEventListener("click",async()=>{
+ const screen=document.getElementById("screen");
 
-  const screen = document.getElementById("screen");
-
-  try {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else if (screen.requestFullscreen) {
-      await screen.requestFullscreen();
-    } else {
-      status.textContent =
-        "이 브라우저에서는 전체화면이 제한됩니다.";
-    }
-  } catch (e) {
-    status.textContent =
-      "전체화면 전환이 제한되었습니다.";
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+  }else if(screen.requestFullscreen){
+   await screen.requestFullscreen();
+  }else{
+   message("전체화면을 지원하지 않습니다.");
   }
-
+ }catch(e){
+  message("전체화면 전환 제한: "+e.message);
+ }
 });
+
+loadSavedVideos();
 </script>
 
 </body>
