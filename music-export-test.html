@@ -413,12 +413,20 @@ button.addEventListener("click", async () => {
             v1.play().catch(() => {});
           }
 
-          if (scene === 2) {
-            v1.pause();
-            v2.currentTime = 0;
-            v2.loop = true;
-            v2.play().catch(() => {});
-          }
+         if (scene === 2) {
+  v1.pause();
+
+  v2.currentTime = 0;
+  v2.loop = true;
+  v2.muted = true;
+
+  v2.play().catch(error => {
+    setStatus(
+      "2개월 영상 재생 오류: " +
+      error.message
+    );
+  });
+}
 
           if (scene === 3) {
             v2.pause();
