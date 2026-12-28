@@ -1,1 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>이현이의 첫 번째 생일</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #f7f1e9;
+  color: #594536;
+  font-family: Arial, sans-serif;
+}
+
+h2 {
+  text-align: center;
+  font-size: 22px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.upload {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.upload label {
+  background: #eee2d5;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.upload input {
+  width: 100%;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #e7d9c8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 3px;
+}
+
+.cell {
+  position: relative;
+  background: #d8c5b4;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  overflow: hidden;
+}
+
+.cell.active {
+  opacity: 1;
+}
+
+.cell video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #2c241f;
+}
+
+.month {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: rgba(0,0,0,0.55);
+  color: white;
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+button {
+  background: #795c48;
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2879bd;
+}
+
+.status {
+  font-size: 13px;
+  text-align: center;
+  margin: 12px 0;
+}
+
+@media (max-width: 600px) {
+  .upload {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎂 이현이의 12개월 케이크 이야기</h2>
+
+<div class="upload" id="upload"></div>
+
+<div class="screen" id="screen">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="controls">
+  <button id="play">▶ 순차 재생</button>
+  <button id="all">▦ 전체 보기</button>
+  <button id="reset">↺ 처음으로</button>
+  <button id="fullscreen">⛶ 전체화면</button>
+</div>
+
+<div class="status" id="status">
+  1개월 영상부터 선택해 주세요.
+</div>
+
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+
+const videos = [];
+const cells = [];
+const urls = [];
+
+let timer = null;
+
+for (let i = 0; i < 12; i++) {
+
+  const label = document.createElement("label");
+  label.textContent = (i + 1) + "개월";
+
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "video/*,.mp4,.mov,.m4v";
+
+  const cell = document.createElement("div");
+  cell.className = "cell";
+
+  const video = document.createElement("video");
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+
+  const month = document.createElement("span");
+  month.className = "month";
+  month.textContent = (i + 1) + "개월";
+
+  input.addEventListener("change", function() {
+
+    const file = this.files[0];
+    if (!file) return;
+
+    if (urls[i]) {
+      URL.revokeObjectURL(urls[i]);
+    }
+
+    urls[i] = URL.createObjectURL(file);
+    video.src = urls[i];
+
+    status.textContent =
+      (i + 1) + "개월 영상 선택 완료";
+
+  });
+
+  label.appendChild(input);
+  upload.appendChild(label);
+
+  cell.appendChild(video);
+  cell.appendChild(month);
+  grid.appendChild(cell);
+
+  videos.push(video);
+  cells.push(cell);
+}
+
+function reset() {
+
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  videos.forEach(function(video) {
+    video.pause();
+    try {
+      video.currentTime = 0;
+    } catch (e) {}
+  });
+
+  cells.forEach(function(cell) {
+    cell.classList.remove("active");
+  });
+}
+
+async function showMonth(i) {
+
+  cells[i].classList.add("active");
+
+  if (videos[i].src) {
+    try {
+      await videos[i].play();
+    } catch (e) {
+      status.textContent =
+        (i + 1) + "개월 재생 제한: " + e.message;
+    }
+  }
+}
+
+document.getElementById("play")
+.addEventListener("click", function() {
+
+  reset();
+
+  let index = 0;
+
+  showMonth(index);
+  index++;
+
+  timer = setInterval(function() {
+
+    if (index >= 12) {
+      clearInterval(timer);
+      timer = null;
+      return;
+    }
+
+    showMonth(index);
+    index++;
+
+  }, 3000);
+
+});
+
+document.getElementById("all")
+.addEventListener("click", function() {
+
+  reset();
+
+  for (let i = 0; i < 12; i++) {
+    showMonth(i);
+  }
+
+});
+
+document.getElementById("reset")
+.addEventListener("click", reset);
+
+document.getElementById("fullscreen")
+.addEventListener("click", async function() {
+
+  const screen = document.getElementById("screen");
+
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (screen.requestFullscreen) {
+      await screen.requestFullscreen();
+    } else {
+      status.textContent =
+        "이 브라우저에서는 전체화면이 제한됩니다.";
+    }
+  } catch (e) {
+    status.textContent =
+      "전체화면 전환이 제한되었습니다.";
+  }
+
+});
+</script>
+
+</body>
+</html>
