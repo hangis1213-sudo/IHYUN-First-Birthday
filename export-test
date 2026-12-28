@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>이현이 MP4 저장 테스트</title>
+
+<style>
+body {
+  background:#f7f1e9;
+  color:#594536;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:20px;
+}
+
+canvas {
+  width:100%;
+  max-width:800px;
+  background:#e7d9c8;
+  border-radius:12px;
+}
+
+button {
+  background:#795c48;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  margin:10px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.5;
+}
+
+#status {
+  white-space:pre-wrap;
+  line-height:1.7;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎂 이현이 MP4 저장 테스트</h2>
+
+<p>1개월 케이크 영상을 선택해 주세요.</p>
+
+<input type="file"
+id="file"
+accept="video/*">
+
+<br><br>
+
+<canvas id="canvas"
+width="960"
+height="540"></canvas>
+
+<br>
+
+<button id="record">
+▶ 5초 영상 저장
+</button>
+
+<p id="status">준비 중...</p>
+
+<video id="source"
+playsinline
+muted
+hidden></video>
+
+<script>
+const file = document.getElementById("file");
+const source = document.getElementById("source");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const status = document.getElementById("status");
+const button = document.getElementById("record");
+
+let videoURL = null;
+let recording = false;
+
+status.textContent = "영상을 선택해 주세요.";
+
+file.addEventListener("change", () => {
+  const selected = file.files[0];
+  if (!selected) return;
+
+  if (videoURL) {
+    URL.revokeObjectURL(videoURL);
+  }
+
+  videoURL = URL.createObjectURL(selected);
+  source.src = videoURL;
+  source.load();
+
+  status.textContent =
+    "영상 선택 완료: " + selected.name;
+});
+
+function draw() {
+  ctx.fillStyle = "#e7d9c8";
+  ctx.fillRect(0, 0, 960, 540);
+
+  if (source.readyState >= 2) {
+    const w = source.videoWidth;
+    const h = source.videoHeight;
+
+    const scale = Math.min(
+      960 / w,
+      540 / h
+    );
+
+    const dw = w * scale;
+    const dh = h * scale;
+
+    ctx.drawImage(
+      source,
+      (960 - dw) / 2,
+      (540 - dh) / 2,
+      dw,
+      dh
+    );
+  }
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+
+button.addEventListener("click", async () => {
+
+  if (!videoURL || recording) {
+    status.textContent =
+      "먼저 영상을 선택해 주세요.";
+    return;
+  }
+
+  if (!window.MediaRecorder ||
+      !canvas.captureStream) {
+    status.textContent =
+      "현재 브라우저에서 녹화를 지원하지 않습니다.";
+    return;
+  }
+
+  const formats = [
+    "video/mp4;codecs=avc1.42E01E",
+    "video/mp4",
+    "video/webm;codecs=vp9",
+    "video/webm;codecs=vp8",
+    "video/webm"
+  ];
+
+  const mime = formats.find(
+    type => MediaRecorder.isTypeSupported(type)
+  );
+
+  if (!mime) {
+    status.textContent =
+      "지원되는 녹화 형식이 없습니다.";
+    return;
+  }
+
+  recording = true;
+  button.disabled = true;
+
+  const stream = canvas.captureStream(30);
+  const chunks = [];
+
+  let recorder;
+
+  try {
+    recorder = new MediaRecorder(stream, {
+      mimeType:mime,
+      videoBitsPerSecond:4000000
+    });
+
+    recorder.ondataavailable = e => {
+      if (e.data.size > 0) {
+        chunks.push(e.data);
+      }
+    };
+
+    recorder.onstop = () => {
+      const actualType = recorder.mimeType || mime;
+      const isMP4 = actualType.includes("mp4");
+
+      const blob = new Blob(chunks, {
+        type:actualType
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+
+      a.href = url;
+      a.download = isMP4
+        ? "Ihyun_Test.mp4"
+        : "Ihyun_Test.webm";
+
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      status.textContent =
+        "녹화 완료!\n파일 형식: " +
+        (isMP4 ? "MP4" : "WebM") +
+        "\n파일 크기: " +
+        (blob.size / 1048576).toFixed(2) +
+        " MB";
+
+      stream.getTracks().forEach(
+        track => track.stop()
+      );
+
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+      recording = false;
+      button.disabled = false;
+    };
+
+    recorder.onerror = () => {
+      status.textContent = "녹화 중 오류 발생";
+      recording = false;
+      button.disabled = false;
+    };
+
+    source.currentTime = 0;
+    source.loop = true;
+    await source.play();
+
+    recorder.start();
+
+    status.textContent =
+      "5초 녹화 중...\n형식: " + mime;
+
+    setTimeout(() => {
+      if (recorder.state === "recording") {
+        recorder.stop();
+      }
+      source.pause();
+    }, 5000);
+
+  } catch (e) {
+    status.textContent =
+      "녹화 실패: " + e.message;
+    recording = false;
+    button.disabled = false;
+    stream.getTracks().forEach(
+      track => track.stop()
+    );
+  }
+});
+</script>
+
+</body>
+</html>
