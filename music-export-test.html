@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>이현이 음악 포함 MP4 테스트</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #f7f1e9;
+  color: #594536;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h2 {
+  margin-bottom: 20px;
+}
+
+.panel {
+  max-width: 800px;
+  margin: 15px auto;
+  padding: 15px;
+  background: #fffaf4;
+  border-radius: 12px;
+}
+
+label {
+  display: block;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+input {
+  display: block;
+  margin: 8px auto;
+  max-width: 100%;
+}
+
+canvas {
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 16/9;
+  background: #e7d9c8;
+  border-radius: 12px;
+}
+
+button {
+  background: #795c48;
+  color: white;
+  border: none;
+  padding: 13px 18px;
+  margin: 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#status {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.note {
+  font-size: 12px;
+  color: #806c5d;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎂 이현이 성장 영상 MP4 테스트</h2>
+
+<div class="panel">
+
+<label>
+① 1개월 케이크 영상
+<input type="file"
+id="video1"
+accept="video/*">
+</label>
+
+<label>
+② 2개월 케이크 영상
+<input type="file"
+id="video2"
+accept="video/*">
+</label>
+
+<label>
+③ 배경음악
+<input type="file"
+id="music"
+accept="audio/*">
+</label>
+
+</div>
+
+<canvas id="canvas"
+width="960"
+height="540"></canvas>
+
+<div>
+<button id="record">
+🎬 음악 포함 MP4 저장
+</button>
+</div>
+
+<div class="panel">
+<p id="status">
+영상과 음악을 선택해 주세요.
+</p>
+</div>
+
+<p class="note">
+15초 테스트 영상 · 960×540 · 30fps ·
+MP4 우선 저장
+</p>
+
+<video id="source1" playsinline muted hidden></video>
+<video id="source2" playsinline muted hidden></video>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const v1 = document.getElementById("source1");
+const v2 = document.getElementById("source2");
+const audio = document.getElementById("audio");
+
+const status = document.getElementById("status");
+const button = document.getElementById("record");
+
+const W = 960;
+const H = 540;
+const DURATION = 15;
+
+let videoURLs = [];
+let audioURL = null;
+let recording = false;
+
+function setStatus(text) {
+  status.textContent = text;
+}
+
+function connectVideo(inputId, element) {
+  document.getElementById(inputId)
+    .addEventListener("change", e => {
+
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const url = URL.createObjectURL(file);
+      videoURLs.push(url);
+
+      element.src = url;
+      element.load();
+
+      setStatus(file.name + " 선택 완료");
+    });
+}
+
+connectVideo("video1", v1);
+connectVideo("video2", v2);
+
+document.getElementById("music")
+  .addEventListener("change", e => {
+
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (audioURL) {
+      URL.revokeObjectURL(audioURL);
+    }
+
+    audioURL = URL.createObjectURL(file);
+    audio.src = audioURL;
+    audio.load();
+
+    setStatus("음악 선택 완료: " + file.name);
+  });
+
+function background() {
+  ctx.fillStyle = "#f7f1e9";
+  ctx.fillRect(0, 0, W, H);
+}
+
+function text(value, y, size) {
+  ctx.fillStyle = "#684f3d";
+  ctx.textAlign = "center";
+  ctx.font = "bold " + size + "px Arial";
+  ctx.fillText(value, W / 2, y);
+}
+
+function drawVideo(video) {
+  if (video.readyState < 2) return;
+
+  const scale = Math.min(
+    800 / video.videoWidth,
+    460 / video.videoHeight
+  );
+
+  const w = video.videoWidth * scale;
+  const h = video.videoHeight * scale;
+
+  ctx.drawImage(
+    video,
+    (W - w) / 2,
+    (H - h) / 2,
+    w,
+    h
+  );
+}
+
+function render(t) {
+  background();
+
+  if (t < 3) {
+    text("HAN IHYUN", 190, 34);
+    text("이현이의 첫 번째 이야기", 285, 48);
+    text("2026.02.18", 355, 26);
+  }
+
+  else if (t < 8) {
+    drawVideo(v1);
+    text("MONTH 01", 505, 28);
+  }
+
+  else if (t < 13) {
+    drawVideo(v2);
+    text("MONTH 02", 505, 28);
+  }
+
+  else {
+    text("우리의 이야기는 계속됩니다", 260, 40);
+    text("TO BE CONTINUED", 330, 25);
+  }
+}
+
+function waitReady(element) {
+  return new Promise((resolve, reject) => {
+    if (element.readyState >= 1) {
+      resolve();
+      return;
+    }
+
+    element.addEventListener(
+      "loadedmetadata", resolve, {once:true}
+    );
+
+    element.addEventListener(
+      "error",
+      () => reject(new Error("미디어 파일을 읽을 수 없습니다.")),
+      {once:true}
+    );
+  });
+}
+
+function seek(video, time) {
+  return new Promise(resolve => {
+    video.pause();
+
+    const target = Math.min(
+      time,
+      Math.max(0, video.duration - 0.05)
+    );
+
+    if (Math.abs(video.currentTime - target) < 0.05) {
+      resolve();
+      return;
+    }
+
+    video.addEventListener(
+      "seeked", resolve, {once:true}
+    );
+
+    video.currentTime = target;
+  });
+}
+
+button.addEventListener("click", async () => {
+
+  if (recording) return;
+
+  if (!v1.src || !v2.src || !audio.src) {
+    setStatus("영상 2개와 음악을 모두 선택해 주세요.");
+    return;
+  }
+
+  if (!window.MediaRecorder || !canvas.captureStream) {
+    setStatus("현재 브라우저는 녹화를 지원하지 않습니다.");
+    return;
+  }
+
+  const formats = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm"
+  ];
+
+  const mime = formats.find(
+    type => MediaRecorder.isTypeSupported(type)
+  );
+
+  if (!mime) {
+    setStatus("지원되는 녹화 형식이 없습니다.");
+    return;
+  }
+
+  recording = true;
+  button.disabled = true;
+
+  let audioContext = null;
+  let stream = null;
+  let recorder = null;
+
+  try {
+    await Promise.all([
+      waitReady(v1),
+      waitReady(v2),
+      waitReady(audio)
+    ]);
+
+    if (audio.duration < DURATION) {
+      throw new Error(
+        "테스트 음악은 15초 이상이어야 합니다."
+      );
+    }
+
+    await seek(v1, 0);
+    await seek(v2, 0);
+    audio.currentTime = 0;
+
+    audioContext = new AudioContext();
+
+    const sourceNode =
+      audioContext.createMediaElementSource(audio);
+
+    const destination =
+      audioContext.createMediaStreamDestination();
+
+    sourceNode.connect(destination);
+
+    await audioContext.resume();
+
+    stream = canvas.captureStream(30);
+
+    destination.stream.getAudioTracks()
+      .forEach(track => stream.addTrack(track));
+
+    const chunks = [];
+
+    recorder = new MediaRecorder(stream, {
+      mimeType: mime,
+      videoBitsPerSecond: 4000000,
+      audioBitsPerSecond: 192000
+    });
+
+    recorder.ondataavailable = e => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+
+    const finished = new Promise((resolve, reject) => {
+      recorder.onstop = resolve;
+      recorder.onerror = () =>
+        reject(new Error("녹화 중 오류 발생"));
+    });
+
+    render(0);
+    recorder.start(1000);
+
+    await audio.play();
+
+    const start = performance.now();
+
+    let currentScene = -1;
+
+    await new Promise(resolve => {
+      function frame() {
+        const t = Math.min(
+          DURATION,
+          (performance.now() - start) / 1000
+        );
+
+        const scene =
+          t < 3 ? 0 :
+          t < 8 ? 1 :
+          t < 13 ? 2 : 3;
+
+        if (scene !== currentScene) {
+          currentScene = scene;
+
+          if (scene === 1) {
+            v1.currentTime = 0;
+            v1.loop = true;
+            v1.play().catch(() => {});
+          }
+
+          if (scene === 2) {
+            v1.pause();
+            v2.currentTime = 0;
+            v2.loop = true;
+            v2.play().catch(() => {});
+          }
+
+          if (scene === 3) {
+            v2.pause();
+          }
+        }
+
+        render(t);
+
+        setStatus(
+          "음악 포함 녹화 중...\n" +
+          t.toFixed(1) + " / 15초"
+        );
+
+        if (t < DURATION) {
+          requestAnimationFrame(frame);
+        } else {
+          resolve();
+        }
+      }
+
+      requestAnimationFrame(frame);
+    });
+
+    audio.pause();
+    v1.pause();
+    v2.pause();
+
+    recorder.stop();
+    await finished;
+
+    const actualType = recorder.mimeType || mime;
+    const isMP4 = actualType.includes("mp4");
+
+    const blob = new Blob(chunks, {
+      type: actualType
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = isMP4
+      ? "Ihyun_Music_Test.mp4"
+      : "Ihyun_Music_Test.webm";
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setStatus(
+      "✅ 녹화 완료!\n" +
+      "파일: " + a.download + "\n" +
+      "용량: " +
+      (blob.size / 1048576).toFixed(2) +
+      " MB\n\n" +
+      "저장된 영상에서 음악이 들리는지 확인해 주세요."
+    );
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+  } catch (e) {
+    setStatus("테스트 실패: " + e.message);
+
+    if (recorder && recorder.state === "recording") {
+      recorder.stop();
+    }
+
+  } finally {
+    audio.pause();
+    v1.pause();
+    v2.pause();
+
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+    }
+
+    if (audioContext) {
+      await audioContext.close();
+    }
+
+    recording = false;
+    button.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
