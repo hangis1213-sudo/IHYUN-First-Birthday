@@ -1,140 +1,157 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
 <title>이현이 성장 영상</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- padding:15px;
- background:#f7f1e9;
- color:#594536;
- font-family:Arial,sans-serif;
+* {
+  box-sizing: border-box;
 }
 
-.container{
- max-width:1100px;
- margin:auto;
+body {
+  margin: 0;
+  padding: 15px;
+  background: #f7f1e9;
+  color: #594536;
+  font-family: Arial, sans-serif;
 }
 
-h2{text-align:center}
-
-.upload{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:8px;
- margin-bottom:20px;
+.container {
+  max-width: 1100px;
+  margin: auto;
 }
 
-.upload label{
- background:#eee2d5;
- padding:10px;
- border-radius:8px;
- font-size:13px;
+h2 {
+  text-align: center;
 }
 
-.upload input{
- width:100%;
- margin-top:5px;
- font-size:12px;
+.upload {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
 }
 
-.screen{
- width:100%;
- aspect-ratio:16/9;
- background:#e7d9c8;
- border-radius:12px;
- overflow:hidden;
+.upload label {
+  background: #eee2d5;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
-.grid{
- width:100%;
- height:100%;
- display:grid;
- grid-template-columns:repeat(6,minmax(0,1fr));
- grid-template-rows:repeat(2,minmax(0,1fr));
- gap:3px;
+.upload input {
+  width: 100%;
+  margin-top: 5px;
+  font-size: 12px;
 }
 
-.cell{
- position:relative;
- background:#d8c5b4;
- opacity:0;
- transition:opacity .5s;
- overflow:hidden;
+.screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #e7d9c8;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-.cell.active{opacity:1}
+.grid {
+  width: 100%;
+  height: 100%;
 
-.cell video{
- width:100%;
- height:100%;
- object-fit:contain;
- background:#2c241f;
+  /* 12개 칸 대신 12개의 열을 활용해
+     영상 11개를 균형 있게 배치 */
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 3px;
 }
 
-.month{
- position:absolute;
- bottom:4px;
- left:4px;
- background:#0009;
- color:white;
- padding:3px 5px;
- font-size:11px;
- border-radius:4px;
+.cell {
+  position: relative;
+  background: #d8c5b4;
+  opacity: 0;
+  transition: opacity .5s;
+  overflow: hidden;
+
+  /* 영상 하나가 2열 차지 */
+  grid-column: span 2;
 }
 
-.controls{
- display:flex;
- justify-content:center;
- flex-wrap:wrap;
- gap:8px;
- margin:20px 0;
+/* 7번째 영상부터 둘째 줄 중앙 배치 */
+.cell:nth-child(7) {
+  grid-column-start: 2;
 }
 
-button{
- background:#795c48;
- color:white;
- border:0;
- padding:11px 14px;
- border-radius:8px;
- cursor:pointer;
+.cell.active {
+  opacity: 1;
+}
+
+.cell video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #2c241f;
+}
+
+.month {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: #0009;
+  color: white;
+  padding: 3px 5px;
+  font-size: 11px;
+  border-radius: 4px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+button {
+  background: #795c48;
+  color: white;
+  border: 0;
+  padding: 11px 14px;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
 button:focus-visible,
-input:focus-visible{
- outline:3px solid #267ab4;
+input:focus-visible {
+  outline: 3px solid #267ab4;
 }
 
-.status{
- text-align:center;
- font-size:13px;
- margin:15px;
- white-space:pre-wrap;
+.status {
+  text-align: center;
+  font-size: 13px;
+  margin: 15px;
+  white-space: pre-wrap;
 }
 
-.saved{
- color:#267347;
- font-weight:bold;
+.saved {
+  color: #267347;
+  font-weight: bold;
 }
 
-.delete{
- background:#a64e4e;
- margin-top:5px;
- padding:5px 8px;
- font-size:11px;
+.delete {
+  background: #a64e4e;
+  margin-top: 5px;
+  padding: 5px 8px;
+  font-size: 11px;
 }
 
-@media(max-width:600px){
- .upload{
-  grid-template-columns:repeat(2,1fr);
- }
+@media(max-width:600px) {
+  .upload {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>
 </head>
@@ -143,312 +160,342 @@ input:focus-visible{
 
 <div class="container">
 
-<h2>🎂 이현이의 12개월 케이크 이야기</h2>
+<h2>🎂 이현이의 11개월 케이크 이야기</h2>
 
 <div class="upload" id="upload"></div>
 
 <div class="screen" id="screen">
- <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"></div>
 </div>
 
 <div class="controls">
- <button id="play">▶ 순차 재생</button>
- <button id="all">▦ 전체 보기</button>
- <button id="reset">↺ 처음으로</button>
- <button id="full">⛶ 전체화면</button>
+  <button id="play">▶ 순차 재생</button>
+  <button id="all">▦ 전체 보기</button>
+  <button id="reset">↺ 처음으로</button>
+  <button id="full">⛶ 전체화면</button>
 </div>
 
 <div class="status" id="status">
- 저장된 영상을 확인하는 중입니다.
+  저장된 영상을 확인하는 중입니다.
 </div>
 
 </div>
 
 <script>
-const upload=document.getElementById("upload");
-const grid=document.getElementById("grid");
-const status=document.getElementById("status");
+const MONTHS = 11;
 
-const videos=[];
-const cells=[];
-const urls=Array(12).fill(null);
-const infos=[];
+const upload = document.getElementById("upload");
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+
+const videos = [];
+const cells = [];
+const urls = Array(MONTHS).fill(null);
+const infos = [];
 
 let db;
-let timer=null;
+let timer = null;
 
-function message(text){
- status.textContent=text;
+function message(text) {
+  status.textContent = text;
 }
 
-function openDB(){
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open(
-   "IhyunPrivateVideos",1
-  );
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(
+      "IhyunPrivateVideos", 1
+    );
 
-  request.onupgradeneeded=()=>{
-   const database=request.result;
-   if(!database.objectStoreNames.contains("videos")){
-    database.createObjectStore("videos");
-   }
-  };
+    request.onupgradeneeded = () => {
+      const database = request.result;
 
-  request.onsuccess=()=>{
-   db=request.result;
-   resolve();
-  };
+      if (!database.objectStoreNames.contains("videos")) {
+        database.createObjectStore("videos");
+      }
+    };
 
-  request.onerror=()=>reject(request.error);
- });
+    request.onsuccess = () => {
+      db = request.result;
+      resolve();
+    };
+
+    request.onerror = () => reject(request.error);
+  });
 }
 
-function saveVideo(month,file){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction("videos","readwrite");
-  tx.objectStore("videos").put(file,month);
+function saveVideo(month, file) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("videos", "readwrite");
 
-  tx.oncomplete=resolve;
-  tx.onerror=()=>reject(tx.error);
-  tx.onabort=()=>reject(tx.error);
- });
+    tx.objectStore("videos").put(file, month);
+
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
 }
 
-function getVideo(month){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction("videos","readonly");
-  const req=tx.objectStore("videos").get(month);
+function getVideo(month) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("videos", "readonly");
+    const req = tx.objectStore("videos").get(month);
 
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error);
- });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
 }
 
-function deleteVideo(month){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction("videos","readwrite");
-  tx.objectStore("videos").delete(month);
+function deleteVideo(month) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("videos", "readwrite");
 
-  tx.oncomplete=resolve;
-  tx.onerror=()=>reject(tx.error);
- });
+    tx.objectStore("videos").delete(month);
+
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
 }
 
-function connectVideo(index,file){
- const video=videos[index];
+function connectVideo(index, file) {
+  const video = videos[index];
 
- if(urls[index]){
-  URL.revokeObjectURL(urls[index]);
- }
-
- video.pause();
- urls[index]=URL.createObjectURL(file);
- video.src=urls[index];
-
- infos[index].textContent="✅ 저장됨";
- infos[index].className="saved";
-}
-
-for(let i=0;i<12;i++){
-
- const label=document.createElement("label");
-
- const title=document.createElement("div");
- title.textContent=(i+1)+"개월";
-
- const input=document.createElement("input");
- input.type="file";
- input.accept="video/*,.mp4,.mov,.m4v";
-
- const info=document.createElement("div");
- info.textContent="미선택";
-
- const remove=document.createElement("button");
- remove.textContent="영상 삭제";
- remove.className="delete";
- remove.type="button";
-
- const cell=document.createElement("div");
- cell.className="cell";
-
- const video=document.createElement("video");
- video.muted=true;
- video.loop=true;
- video.playsInline=true;
- video.preload="metadata";
-
- const month=document.createElement("span");
- month.className="month";
- month.textContent=(i+1)+"개월";
-
- input.addEventListener("change",async()=>{
-  const file=input.files[0];
-  if(!file)return;
-
-  if(!db){
-   message("저장소를 사용할 수 없습니다.");
-   return;
+  if (urls[index]) {
+    URL.revokeObjectURL(urls[index]);
   }
 
-  try{
-   info.textContent="저장 중...";
-   await saveVideo(i+1,file);
-   connectVideo(i,file);
+  video.pause();
 
-   message(
-    (i+1)+"개월 영상이 기기에 저장됐습니다."
-   );
-  }catch(e){
-   info.textContent="저장 실패";
-   message(
-    "저장 실패: "+e.message+
-    "\n저장 공간이나 브라우저 정책을 확인하세요."
-   );
-  }
- });
+  urls[index] = URL.createObjectURL(file);
+  video.src = urls[index];
 
- remove.addEventListener("click",async()=>{
-  if(!db)return;
-
-  try{
-   await deleteVideo(i+1);
-
-   video.pause();
-   video.removeAttribute("src");
-   video.load();
-
-   if(urls[i]){
-    URL.revokeObjectURL(urls[i]);
-    urls[i]=null;
-   }
-
-   info.textContent="미선택";
-   info.className="";
-   input.value="";
-
-   message((i+1)+"개월 영상 삭제 완료");
-  }catch(e){
-   message("삭제 실패: "+e.message);
-  }
- });
-
- label.append(title,input,info,remove);
- upload.appendChild(label);
-
- cell.append(video,month);
- grid.appendChild(cell);
-
- videos.push(video);
- cells.push(cell);
- infos.push(info);
+  infos[index].textContent = "✅ 저장됨";
+  infos[index].className = "saved";
 }
 
-async function loadSavedVideos(){
- try{
-  await openDB();
+/* 11개월 영상 업로드 영역 생성 */
+for (let i = 0; i < MONTHS; i++) {
 
-  let count=0;
+  const label = document.createElement("label");
 
-  for(let i=0;i<12;i++){
-   const file=await getVideo(i+1);
+  const title = document.createElement("div");
+  title.textContent = (i + 1) + "개월";
 
-   if(file){
-    connectVideo(i,file);
-    count++;
-   }
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "video/*,.mp4,.mov,.m4v";
+
+  const info = document.createElement("div");
+  info.textContent = "미선택";
+
+  const remove = document.createElement("button");
+  remove.textContent = "영상 삭제";
+  remove.className = "delete";
+  remove.type = "button";
+
+  const cell = document.createElement("div");
+  cell.className = "cell";
+
+  const video = document.createElement("video");
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+
+  const month = document.createElement("span");
+  month.className = "month";
+  month.textContent = (i + 1) + "개월";
+
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+
+    if (!file) return;
+
+    if (!db) {
+      message("저장소를 사용할 수 없습니다.");
+      return;
+    }
+
+    try {
+      info.textContent = "저장 중...";
+
+      await saveVideo(i + 1, file);
+      connectVideo(i, file);
+
+      message(
+        (i + 1) + "개월 영상이 기기에 저장됐습니다."
+      );
+
+    } catch (e) {
+      info.textContent = "저장 실패";
+
+      message(
+        "저장 실패: " + e.message +
+        "\n저장 공간이나 브라우저 정책을 확인하세요."
+      );
+    }
+  });
+
+  remove.addEventListener("click", async () => {
+    if (!db) return;
+
+    try {
+      await deleteVideo(i + 1);
+
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+
+      if (urls[i]) {
+        URL.revokeObjectURL(urls[i]);
+        urls[i] = null;
+      }
+
+      info.textContent = "미선택";
+      info.className = "";
+      input.value = "";
+
+      message((i + 1) + "개월 영상 삭제 완료");
+
+    } catch (e) {
+      message("삭제 실패: " + e.message);
+    }
+  });
+
+  label.append(title, input, info, remove);
+  upload.appendChild(label);
+
+  cell.append(video, month);
+  grid.appendChild(cell);
+
+  videos.push(video);
+  cells.push(cell);
+  infos.push(info);
+}
+
+/* 기존에 저장된 영상 불러오기 */
+async function loadSavedVideos() {
+  try {
+    await openDB();
+
+    let count = 0;
+
+    for (let i = 0; i < MONTHS; i++) {
+      const file = await getVideo(i + 1);
+
+      if (file) {
+        connectVideo(i, file);
+        count++;
+      }
+    }
+
+    message(
+      "저장된 영상 " + count +
+      "개를 불러왔습니다."
+    );
+
+  } catch (e) {
+    message(
+      "브라우저 저장소를 열 수 없습니다: " +
+      e.message
+    );
+  }
+}
+
+/* 재생 초기화 */
+function reset() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
   }
 
-  message(
-   "저장된 영상 "+count+
-   "개를 불러왔습니다."
-  );
+  videos.forEach(v => {
+    v.pause();
 
- }catch(e){
-  message(
-   "브라우저 저장소를 열 수 없습니다: "+
-   e.message
-  );
- }
+    try {
+      v.currentTime = 0;
+    } catch (e) {}
+  });
+
+  cells.forEach(c => {
+    c.classList.remove("active");
+  });
 }
 
-function reset(){
- if(timer){
-  clearInterval(timer);
-  timer=null;
- }
+/* 해당 개월 영상 표시 및 재생 */
+async function showMonth(i) {
+  cells[i].classList.add("active");
 
- videos.forEach(v=>{
-  v.pause();
-  try{v.currentTime=0}catch(e){}
- });
+  if (videos[i].src) {
+    try {
+      await videos[i].play();
 
- cells.forEach(c=>{
-  c.classList.remove("active");
- });
-}
-
-async function showMonth(i){
- cells[i].classList.add("active");
-
- if(videos[i].src){
-  try{
-   await videos[i].play();
-  }catch(e){
-   message(
-    (i+1)+"개월 재생 제한: "+e.message
-   );
+    } catch (e) {
+      message(
+        (i + 1) + "개월 재생 제한: " + e.message
+      );
+    }
   }
- }
 }
 
+/* 순차 재생 */
 document.getElementById("play")
-.addEventListener("click",()=>{
- reset();
+.addEventListener("click", () => {
+  reset();
 
- let index=0;
- showMonth(index++);
-
- timer=setInterval(()=>{
-  if(index>=12){
-   clearInterval(timer);
-   timer=null;
-   return;
-  }
+  let index = 0;
 
   showMonth(index++);
- },3000);
+
+  timer = setInterval(() => {
+    if (index >= MONTHS) {
+      clearInterval(timer);
+      timer = null;
+      return;
+    }
+
+    showMonth(index++);
+
+  }, 3000);
 });
 
+/* 전체 영상 보기 */
 document.getElementById("all")
-.addEventListener("click",()=>{
- reset();
+.addEventListener("click", () => {
+  reset();
 
- for(let i=0;i<12;i++){
-  showMonth(i);
- }
-});
-
-document.getElementById("reset")
-.addEventListener("click",reset);
-
-document.getElementById("full")
-.addEventListener("click",async()=>{
- const screen=document.getElementById("screen");
-
- try{
-  if(document.fullscreenElement){
-   await document.exitFullscreen();
-  }else if(screen.requestFullscreen){
-   await screen.requestFullscreen();
-  }else{
-   message("전체화면을 지원하지 않습니다.");
+  for (let i = 0; i < MONTHS; i++) {
+    showMonth(i);
   }
- }catch(e){
-  message("전체화면 전환 제한: "+e.message);
- }
 });
 
+/* 처음으로 */
+document.getElementById("reset")
+.addEventListener("click", reset);
+
+/* 전체화면 */
+document.getElementById("full")
+.addEventListener("click", async () => {
+  const screen = document.getElementById("screen");
+
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+
+    } else if (screen.requestFullscreen) {
+      await screen.requestFullscreen();
+
+    } else {
+      message("전체화면을 지원하지 않습니다.");
+    }
+
+  } catch (e) {
+    message("전체화면 전환 제한: " + e.message);
+  }
+});
+
+/* 저장 영상 불러오기 */
 loadSavedVideos();
+
 </script>
 
 </body>
