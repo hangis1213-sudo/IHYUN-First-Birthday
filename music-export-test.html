@@ -2,10 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>이현이 음악 포함 MP4 테스트 V2</title>
+<title>이현이 MP4 테스트 V3</title>
 
 <style>
 * {
@@ -31,7 +30,7 @@ body {
 
 label {
   display: block;
-  margin: 12px 0;
+  margin: 12px;
 }
 
 input {
@@ -58,7 +57,7 @@ button {
 }
 
 button:disabled {
-  opacity: .5;
+  opacity: 0.5;
 }
 
 #status {
@@ -66,36 +65,29 @@ button:disabled {
   line-height: 1.7;
 }
 
-.video-source {
-  position: fixed;
+.source-video {
+  position: absolute;
   width: 2px;
   height: 2px;
-  left: -20px;
-  top: -20px;
   opacity: 0;
   pointer-events: none;
-}
-
-.note {
-  font-size: 12px;
-  color: #806c5d;
 }
 </style>
 </head>
 
 <body>
 
-<h2>🎂 이현이 성장 영상 MP4 테스트 V2</h2>
+<h2>🎂 이현이 음악 포함 MP4 테스트 V3</h2>
 
 <div class="panel">
 
 <label>
-① 1개월 케이크 영상
+① 1개월 영상
 <input type="file" id="file1" accept="video/*">
 </label>
 
 <label>
-② 2개월 케이크 영상
+② 2개월 영상
 <input type="file" id="file2" accept="video/*">
 </label>
 
@@ -109,24 +101,20 @@ button:disabled {
 <canvas id="canvas" width="960" height="540"></canvas>
 
 <div class="panel">
-<button id="record">
-🎬 음악 포함 MP4 저장
+<button id="recordButton">
+🎬 원본 길이대로 MP4 저장
 </button>
 
 <p id="status">파일을 선택해 주세요.</p>
 </div>
 
-<p class="note">
-15초 테스트 · 960×540 · 30fps · MP4 우선
-</p>
-
 <video id="video1"
-class="video-source"
-playsinline muted loop preload="auto"></video>
+class="source-video"
+playsinline muted preload="auto"></video>
 
 <video id="video2"
-class="video-source"
-playsinline muted loop preload="auto"></video>
+class="source-video"
+playsinline muted preload="auto"></video>
 
 <audio id="audio" preload="auto"></audio>
 
@@ -139,24 +127,28 @@ const v2 = document.getElementById("video2");
 const audio = document.getElementById("audio");
 
 const status = document.getElementById("status");
-const recordButton = document.getElementById("record");
+const button = document.getElementById("recordButton");
 
 const W = 960;
 const H = 540;
-const DURATION = 15;
+
+const INTRO_DURATION = 2;
+const ENDING_DURATION = 2;
 
 let recording = false;
+
 const urls = {};
 
-function setStatus(message) {
-  status.textContent = message;
+function setStatus(text) {
+  status.textContent = text;
 }
 
 function attachFile(inputId, media, key) {
   document.getElementById(inputId)
-    .addEventListener("change", e => {
+    .addEventListener("change", function() {
 
-      const file = e.target.files[0];
+      const file = this.files[0];
+
       if (!file) return;
 
       media.pause();
@@ -166,6 +158,7 @@ function attachFile(inputId, media, key) {
       }
 
       urls[key] = URL.createObjectURL(file);
+
       media.src = urls[key];
       media.load();
 
@@ -177,105 +170,31 @@ attachFile("file1", v1, "v1");
 attachFile("file2", v2, "v2");
 attachFile("musicFile", audio, "audio");
 
-function background() {
-  ctx.fillStyle = "#f7f1e9";
-  ctx.fillRect(0, 0, W, H);
-}
-
-function drawText(value, y, size) {
-  ctx.fillStyle = "#684f3d";
-  ctx.textAlign = "center";
-  ctx.font = "bold " + size + "px Arial";
-  ctx.fillText(value, W / 2, y);
-}
-
-function drawVideo(video) {
-  if (
-    video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
-    !video.videoWidth ||
-    !video.videoHeight
-  ) {
-    drawText("영상 준비 중", 270, 30);
-    return;
-  }
-
-  const scale = Math.min(
-    800 / video.videoWidth,
-    460 / video.videoHeight
-  );
-
-  const dw = video.videoWidth * scale;
-  const dh = video.videoHeight * scale;
-
-  ctx.drawImage(
-    video,
-    (W - dw) / 2,
-    (H - dh) / 2,
-    dw,
-    dh
-  );
-}
-
-function render(t) {
-  background();
-
-  if (t < 3) {
-    drawText("HAN IHYUN", 190, 34);
-    drawText("이현이의 첫 번째 이야기", 285, 48);
-    drawText("2026.02.18", 355, 26);
-  }
-
-  else if (t < 8) {
-    drawVideo(v1);
-    drawText("MONTH 01", 510, 28);
-  }
-
-  else if (t < 13) {
-    drawVideo(v2);
-    drawText("MONTH 02", 510, 28);
-  }
-
-  else {
-    drawText("우리의 이야기는 계속됩니다", 260, 40);
-    drawText("TO BE CONTINUED", 330, 25);
-  }
-}
-
-function waitForMetadata(media) {
+function waitForReady(media) {
   return new Promise((resolve, reject) => {
 
-    if (media.readyState >= 1) {
+    if (media.readyState >= 2) {
       resolve();
       return;
     }
 
     const timeout = setTimeout(() => {
-      cleanup();
       reject(new Error("미디어 준비 시간 초과"));
     }, 15000);
 
-    function cleanup() {
+    media.addEventListener("loadeddata", () => {
       clearTimeout(timeout);
-      media.removeEventListener("loadedmetadata", ready);
-      media.removeEventListener("error", failed);
-    }
-
-    function ready() {
-      cleanup();
       resolve();
-    }
+    }, { once: true });
 
-    function failed() {
-      cleanup();
-      reject(new Error("미디어 파일을 읽지 못했습니다."));
-    }
-
-    media.addEventListener("loadedmetadata", ready);
-    media.addEventListener("error", failed);
+    media.addEventListener("error", () => {
+      clearTimeout(timeout);
+      reject(new Error("미디어 파일 오류"));
+    }, { once: true });
   });
 }
 
-function seekToStart(video) {
+function seekStart(video) {
   return new Promise(resolve => {
 
     video.pause();
@@ -290,243 +209,54 @@ function seekToStart(video) {
     video.addEventListener("seeked", () => {
       clearTimeout(timeout);
       resolve();
-    }, {once:true});
+    }, { once: true });
 
     video.currentTime = 0;
   });
 }
 
-recordButton.addEventListener("click", async () => {
+function clearCanvas() {
+  ctx.fillStyle = "#f7f1e9";
+  ctx.fillRect(0, 0, W, H);
+}
 
-  if (recording) return;
+function drawText(text, y, size) {
+  ctx.fillStyle = "#684f3d";
+  ctx.textAlign = "center";
+  ctx.font = "bold " + size + "px Arial";
+  ctx.fillText(text, W / 2, y);
+}
 
-  if (!v1.src || !v2.src || !audio.src) {
-    setStatus("영상 2개와 음악을 모두 선택해 주세요.");
+function drawVideo(video) {
+
+  if (
+    video.readyState < 2 ||
+    !video.videoWidth ||
+    !video.videoHeight
+  ) {
     return;
   }
 
-  if (!window.MediaRecorder || !canvas.captureStream) {
-    setStatus("이 브라우저는 Canvas 녹화를 지원하지 않습니다.");
-    return;
-  }
-
-  const formats = [
-    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-    "video/mp4",
-    "video/webm;codecs=vp9,opus",
-    "video/webm"
-  ];
-
-  const mime = formats.find(
-    type => MediaRecorder.isTypeSupported(type)
+  const scale = Math.min(
+    900 / video.videoWidth,
+    480 / video.videoHeight
   );
 
-  if (!mime) {
-    setStatus("지원되는 녹화 형식이 없습니다.");
-    return;
-  }
+  const width = video.videoWidth * scale;
+  const height = video.videoHeight * scale;
 
-  recording = true;
-  recordButton.disabled = true;
+  ctx.drawImage(
+    video,
+    (W - width) / 2,
+    (H - height) / 2,
+    width,
+    height
+  );
+}
 
-  let audioContext = null;
-  let stream = null;
-  let recorder = null;
-  let rafId = null;
-  let audioSource = null;
+function render(scene) {
 
-  try {
-    setStatus("영상과 음악을 준비하고 있습니다.");
+  clearCanvas();
 
-    await Promise.all([
-      waitForMetadata(v1),
-      waitForMetadata(v2),
-      waitForMetadata(audio)
-    ]);
-
-    if (audio.duration < DURATION) {
-      throw new Error("음악은 최소 15초 이상이어야 합니다.");
-    }
-
-    await Promise.all([
-      seekToStart(v1),
-      seekToStart(v2)
-    ]);
-
-    audio.currentTime = 0;
-
-    v1.muted = true;
-    v2.muted = true;
-    v1.loop = true;
-    v2.loop = true;
-
-    audioContext = new AudioContext();
-
-    audioSource =
-      audioContext.createMediaElementSource(audio);
-
-    const destination =
-      audioContext.createMediaStreamDestination();
-
-    audioSource.connect(destination);
-
-    await audioContext.resume();
-
-    stream = canvas.captureStream(30);
-
-    destination.stream.getAudioTracks()
-      .forEach(track => stream.addTrack(track));
-
-    const chunks = [];
-
-    recorder = new MediaRecorder(stream, {
-      mimeType: mime,
-      videoBitsPerSecond: 4000000,
-      audioBitsPerSecond: 192000
-    });
-
-    recorder.ondataavailable = e => {
-      if (e.data.size > 0) {
-        chunks.push(e.data);
-      }
-    };
-
-    const finished = new Promise((resolve, reject) => {
-      recorder.onstop = resolve;
-      recorder.onerror = () =>
-        reject(new Error("MediaRecorder 오류"));
-    });
-
-    /*
-      핵심 변경:
-      두 영상을 녹화 시작 시 함께 재생합니다.
-      화면에는 시간에 따라 하나만 표시합니다.
-    */
-
-    const results = await Promise.allSettled([
-      v1.play(),
-      v2.play()
-    ]);
-
-    results.forEach((result, i) => {
-      if (result.status === "rejected") {
-        throw new Error(
-          (i + 1) + "개월 영상 재생 실패: " +
-          result.reason.message
-        );
-      }
-    });
-
-    render(0);
-    recorder.start(1000);
-
-    await audio.play();
-
-    const startTime = performance.now();
-
-    await new Promise(resolve => {
-
-      function frame() {
-
-        const t = Math.min(
-          DURATION,
-          (performance.now() - startTime) / 1000
-        );
-
-        render(t);
-
-        setStatus(
-          "🎬 음악 포함 녹화 중\n" +
-          t.toFixed(1) + " / 15초\n" +
-          (t < 3 ? "인트로" :
-           t < 8 ? "1개월 영상" :
-           t < 13 ? "2개월 영상" :
-           "엔딩")
-        );
-
-        if (t < DURATION) {
-          rafId = requestAnimationFrame(frame);
-        } else {
-          resolve();
-        }
-      }
-
-      rafId = requestAnimationFrame(frame);
-    });
-
-    audio.pause();
-    v1.pause();
-    v2.pause();
-
-    recorder.stop();
-    await finished;
-
-    const actualType = recorder.mimeType || mime;
-    const isMP4 = actualType.includes("mp4");
-
-    const blob = new Blob(chunks, {
-      type: actualType
-    });
-
-    if (blob.size === 0) {
-      throw new Error("녹화 파일이 비어 있습니다.");
-    }
-
-    const url = URL.createObjectURL(blob);
-
-    const filename = isMP4
-      ? "Ihyun_Music_Test_V2.mp4"
-      : "Ihyun_Music_Test_V2.webm";
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setStatus(
-      "✅ 녹화 완료!\n" +
-      "파일: " + filename + "\n" +
-      "크기: " +
-      (blob.size / 1048576).toFixed(2) +
-      " MB\n\n" +
-      "1개월 → 2개월 전환과 음악을 확인해 주세요."
-    );
-
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-
-  } catch (error) {
-    setStatus("❌ 테스트 실패\n" + error.message);
-
-    if (recorder && recorder.state === "recording") {
-      recorder.stop();
-    }
-
-  } finally {
-
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-    }
-
-    audio.pause();
-    v1.pause();
-    v2.pause();
-
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-    }
-
-    if (audioContext) {
-      await audioContext.close();
-    }
-
-    recording = false;
-    recordButton.disabled = false;
-  }
-});
-</script>
-
-</body>
-</html>
+  if (scene === 0) {
+    draw
