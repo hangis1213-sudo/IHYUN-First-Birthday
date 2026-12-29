@@ -1,683 +1,122 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HAN I HYEON'S GROWING STORY</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      min-height: 100vh;
-      background: #eee7df;
-      color: #49382d;
-      font-family: "Pretendard", "Noto Sans KR", sans-serif;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    header h1 {
-      margin: 0 0 8px;
-      font-family: Georgia, serif;
-      font-size: clamp(22px, 4vw, 34px);
-      letter-spacing: 3px;
-      color: #71543f;
-    }
-
-    header p {
-      margin: 0;
-      font-size: 13px;
-      color: #927b68;
-      letter-spacing: 1px;
-    }
-
-    .screen {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      padding: 7px;
-      overflow: hidden;
-      background: #d5c6b7;
-      border-radius: 8px;
-      box-shadow: 0 8px 25px rgba(65, 45, 30, 0.15);
-    }
-
-    .grid {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 4px;
-    }
-
-    /* 영상 칸에만 숨김 효과 적용 */
-    .video-cell {
-      position: relative;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      background: #2c241f;
-      opacity: 0;
-      transition: opacity 0.7s ease;
-    }
-
-    .video-cell.active {
-      opacity: 1;
-    }
-
-    .video-cell video {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #2c241f;
-    }
-
-    .month-label {
-      position: absolute;
-      top: 6px;
-      left: 7px;
-      z-index: 2;
-      padding: 3px 6px;
-      border-radius: 3px;
-      background: rgba(0, 0, 0, 0.45);
-      color: white;
-      font-size: clamp(8px, 1vw, 12px);
-      letter-spacing: 1px;
-      pointer-events: none;
-    }
-
-    /* 타이틀 칸은 영상 칸과 완전히 별도로 처리 */
-    .title-cell {
-      position: relative;
-      min-width: 0;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 5px;
-      text-align: center;
-      color: #fff8ef;
-      background:
-        radial-gradient(circle at 50% 35%, #a88970 0%, transparent 65%),
-        linear-gradient(145deg, #80634e, #503a2c);
-
-      /* 항상 표시 */
-      opacity: 1 !important;
-      visibility: visible !important;
-      transition: none !important;
-    }
-
-    .title-content {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(3px, 0.8vw, 9px);
-      line-height: 1.2;
-    }
-
-    .title-heart {
-      font-size: clamp(10px, 1.5vw, 18px);
-      color: #e9c6ae;
-      margin-bottom: 2px;
-    }
-
-    .title-main {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(10px, 1.65vw, 21px);
-      font-weight: 500;
-      line-height: 1.3;
-      letter-spacing: clamp(0.5px, 0.2vw, 2px);
-    }
-
-    .title-sub {
-      font-family: Georgia, serif;
-      font-size: clamp(6px, 0.85vw, 11px);
-      letter-spacing: clamp(0.5px, 0.16vw, 1.5px);
-      color: #ead8c8;
-      white-space: nowrap;
-    }
-
-    .title-line {
-      width: 35%;
-      height: 1px;
-      margin: 2px 0;
-      background: rgba(255, 240, 225, 0.65);
-    }
-
-    .title-date {
-      font-family: Georgia, serif;
-      font-size: clamp(6px, 0.85vw, 11px);
-      line-height: 1.6;
-      letter-spacing: clamp(0.5px, 0.15vw, 1.5px);
-      color: #f3e6d9;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      margin-top: 20px;
-    }
-
-    button {
-      padding: 11px 18px;
-      border: none;
-      border-radius: 5px;
-      background: #80634e;
-      color: white;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    button:hover {
-      background: #604532;
-    }
-
-    button.secondary {
-      background: #b5a08d;
-    }
-
-    button.secondary:hover {
-      background: #927b68;
-    }
-
-    .status {
-      min-height: 22px;
-      margin-top: 14px;
-      text-align: center;
-      color: #80634e;
-      font-size: 13px;
-    }
-
-    .upload-section {
-      margin-top: 28px;
-      padding: 20px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.55);
-    }
-
-    .upload-section h2 {
-      margin: 0 0 15px;
-      font-size: 17px;
-      color: #71543f;
-    }
-
-    .upload-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-    }
-
-    .upload-item {
-      padding: 12px;
-      border: 1px solid #dfd2c6;
-      border-radius: 6px;
-      background: #fffaf5;
-    }
-
-    .upload-item label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #71543f;
-    }
-
-    .upload-item input {
-      width: 100%;
-      font-size: 11px;
-    }
-
-    .upload-item button {
-      width: 100%;
-      margin-top: 8px;
-      padding: 7px;
-      font-size: 11px;
-    }
-
-    @media (max-width: 600px) {
-      body {
-        padding: 10px;
-      }
-
-      .screen {
-        padding: 3px;
-      }
-
-      .grid {
-        gap: 2px;
-      }
-
-      .controls {
-        gap: 6px;
-      }
-
-      button {
-        padding: 9px 12px;
-        font-size: 12px;
-      }
-
-      .upload-section {
-        padding: 14px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="container">
-
-    <header>
-      <h1>HAN I HYEON'S GROWING STORY</h1>
-      <p>OUR PRECIOUS MOMENTS TOGETHER</p>
-    </header>
-
-    <div class="screen">
-      <div class="grid" id="videoGrid">
-
-        <!-- 영상 11개와 타이틀 칸을 JavaScript에서 생성 -->
-
-      </div>
-    </div>
-
-    <div class="controls">
-      <button id="playBtn">순차 재생</button>
-      <button id="allBtn">전체 보기</button>
-      <button id="resetBtn" class="secondary">처음으로</button>
-      <button id="fullscreenBtn" class="secondary">전체 화면</button>
-    </div>
-
-    <div class="status" id="status">
-      1~11개월 영상을 등록해 주세요.
-    </div>
-
-    <section class="upload-section">
-      <h2>월별 영상 등록</h2>
-      <div class="upload-grid" id="uploadGrid"></div>
-    </section>
-
-  </div>
-
-  <script>
-    const MONTHS = 11;
-    const DB_NAME = "IhyunPrivateVideos";
-    const STORE_NAME = "videos";
-    const INTERVAL = 3000;
-
-    const grid = document.getElementById("videoGrid");
-    const uploadGrid = document.getElementById("uploadGrid");
-    const status = document.getElementById("status");
-
-    const cells = [];
-    const videos = [];
-    const objectUrls = {};
-
-    let db;
-    let timer = null;
-    let currentIndex = 0;
-
-    // IndexedDB 연결
-    function openDatabase() {
-      return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, 1);
-
-        request.onupgradeneeded = (event) => {
-          const database = event.target.result;
-
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME);
-          }
-        };
-
-        request.onsuccess = (event) => {
-          db = event.target.result;
-          resolve(db);
-        };
-
-        request.onerror = () => reject(request.error);
-      });
-    }
-
-    // 영상 저장
-    function saveVideo(key, file) {
-      return new Promise((resolve, reject) => {
-        const transaction = db.transaction(STORE_NAME, "readwrite");
-        const store = transaction.objectStore(STORE_NAME);
-
-        store.put(file, key);
-
-        transaction.oncomplete = () => resolve();
-        transaction.onerror = () => reject(transaction.error);
-      });
-    }
-
-    // 저장된 영상 불러오기
-    function getVideo(key) {
-      return new Promise((resolve, reject) => {
-        const transaction = db.transaction(STORE_NAME, "readonly");
-        const request = transaction.objectStore(STORE_NAME).get(key);
-
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-    }
-
-    // 영상 삭제
-    function removeVideo(key) {
-      return new Promise((resolve, reject) => {
-        const transaction = db.transaction(STORE_NAME, "readwrite");
-
-        transaction.objectStore(STORE_NAME).delete(key);
-
-        transaction.oncomplete = () => resolve();
-        transaction.onerror = () => reject(transaction.error);
-      });
-    }
-
-    // 영상 표시
-    function connectVideo(index, file) {
-      const video = videos[index];
-
-      if (objectUrls[index]) {
-        URL.revokeObjectURL(objectUrls[index]);
-      }
-
-      const url = URL.createObjectURL(file);
-      objectUrls[index] = url;
-
-      video.src = url;
-      video.load();
-
-      status.textContent = `${index + 1}개월 영상이 등록되었습니다.`;
-    }
-
-    // 영상 및 업로드 칸 생성
-    function createVideoCells() {
-      for (let i = 0; i < MONTHS; i++) {
-        const month = i + 1;
-
-        const cell = document.createElement("div");
-        cell.className = "video-cell";
-
-        const label = document.createElement("div");
-        label.className = "month-label";
-        label.textContent = `${month} MONTH`;
-
-        const video = document.createElement("video");
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-        video.preload = "metadata";
-
-        cell.appendChild(video);
-        cell.appendChild(label);
-        grid.appendChild(cell);
-
-        cells.push(cell);
-        videos.push(video);
-
-        const uploadItem = document.createElement("div");
-        uploadItem.className = "upload-item";
-
-        const uploadLabel = document.createElement("label");
-        uploadLabel.textContent = `${month}개월 영상`;
-
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = "video/*";
-
-        input.addEventListener("change", async (event) => {
-          const file = event.target.files[0];
-
-          if (!file) return;
-
-          try {
-            await saveVideo(month, file);
-            connectVideo(i, file);
-          } catch (error) {
-            console.error(error);
-            status.textContent = "영상 저장에 실패했습니다.";
-          }
-        });
-
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "secondary";
-        deleteButton.textContent = "영상 삭제";
-
-        deleteButton.addEventListener("click", async () => {
-          try {
-            await removeVideo(month);
-
-            videos[i].pause();
-            videos[i].removeAttribute("src");
-            videos[i].load();
-
-            if (objectUrls[i]) {
-              URL.revokeObjectURL(objectUrls[i]);
-              delete objectUrls[i];
-            }
-
-            cells[i].classList.remove("active");
-            input.value = "";
-
-            status.textContent = `${month}개월 영상이 삭제되었습니다.`;
-          } catch (error) {
-            console.error(error);
-            status.textContent = "영상 삭제에 실패했습니다.";
-          }
-        });
-
-        uploadItem.appendChild(uploadLabel);
-        uploadItem.appendChild(input);
-        uploadItem.appendChild(deleteButton);
-        uploadGrid.appendChild(uploadItem);
-      }
-
-      createTitleCell();
-    }
-
-    // 타이틀 칸 생성
-    function createTitleCell() {
-      const titleCell = document.createElement("div");
-
-      // video-cell 클래스를 절대 사용하지 않음
-      titleCell.className = "title-cell";
-
-      titleCell.innerHTML = `
-        <div class="title-content">
-          <div class="title-heart">♥</div>
-
-          <div class="title-main">
-            HAN I HYEON'S<br>
-            HISTORY
-          </div>
-
-          <div class="title-sub">
-            MY GROWING STORY
-          </div>
-
-          <div class="title-line"></div>
-
-          <div class="title-date">
-            BORN<br>
-            FEBRUARY 18, 2026
-          </div>
-        </div>
-      `;
-
-      // 12번째 칸으로 추가
-      grid.appendChild(titleCell);
-
-      // 별도의 active 클래스나 재생 상태를 사용하지 않음
-      titleCell.style.opacity = "1";
-      titleCell.style.visibility = "visible";
-    }
-
-    // 저장된 영상 불러오기
-    async function loadSavedVideos() {
-      for (let i = 0; i < MONTHS; i++) {
-        try {
-          const file = await getVideo(i + 1);
-
-          if (file) {
-            connectVideo(i, file);
-          }
-        } catch (error) {
-          console.error(error);
-        }
-      }
-    }
-
-    // 재생 정지
-    function stopAllVideos() {
-      videos.forEach(video => {
-        video.pause();
-        video.currentTime = 0;
-      });
-    }
-
-    // 처음 화면으로
-    function reset() {
-      clearInterval(timer);
-      timer = null;
-      currentIndex = 0;
-
-      stopAllVideos();
-
-      cells.forEach(cell => {
-        cell.classList.remove("active");
-      });
-
-      // 타이틀 칸은 건드리지 않음
-      status.textContent = "처음 화면으로 돌아왔습니다.";
-    }
-
-    // 월별 영상 하나씩 표시
-    function showMonth(index) {
-      if (index < 0 || index >= MONTHS) return;
-
-      const cell = cells[index];
-      const video = videos[index];
-
-      cell.classList.add("active");
-
-      if (video.src) {
-        video.currentTime = 0;
-        video.play().catch(error => {
-          console.log("영상 자동 재생이 제한되었습니다.", error);
-        });
-      }
-
-      status.textContent = `${index + 1}개월 성장 영상`;
-    }
-
-    // 순차 재생
-    function playSequence() {
-      clearInterval(timer);
-
-      stopAllVideos();
-
-      cells.forEach(cell => {
-        cell.classList.remove("active");
-      });
-
-      currentIndex = 0;
-
-      showMonth(currentIndex);
-
-      timer = setInterval(() => {
-        currentIndex++;
-
-        if (currentIndex >= MONTHS) {
-          clearInterval(timer);
-          timer = null;
-
-          status.textContent = "이현이의 성장 이야기가 완성되었습니다 ♥";
-          return;
-        }
-
-        showMonth(currentIndex);
-
-      }, INTERVAL);
-    }
-
-    // 전체 보기
-    function showAll() {
-      clearInterval(timer);
-      timer = null;
-
-      cells.forEach((cell, index) => {
-        cell.classList.add("active");
-
-        if (videos[index].src) {
-          videos[index].play().catch(() => {});
-        }
-      });
-
-      status.textContent = "전체 성장 영상 보기";
-    }
-
-    // 전체 화면
-    function toggleFullscreen() {
-      const screen = document.querySelector(".screen");
-
-      if (!document.fullscreenElement) {
-        screen.requestFullscreen?.();
-      } else {
-        document.exitFullscreen?.();
-      }
-    }
-
-    document.getElementById("playBtn")
-      .addEventListener("click", playSequence);
-
-    document.getElementById("allBtn")
-      .addEventListener("click", showAll);
-
-    document.getElementById("resetBtn")
-      .addEventListener("click", reset);
-
-    document.getElementById("fullscreenBtn")
-      .addEventListener("click", toggleFullscreen);
-
-    // 초기 실행
-    async function init() {
-      try {
-        await openDatabase();
-        createVideoCells();
-        await loadSavedVideos();
-
-        status.textContent =
-          "영상을 등록한 후 순차 재생을 눌러주세요.";
-      } catch (error) {
-        console.error(error);
-        status.textContent =
-          "저장 공간을 불러오지 못했습니다. 브라우저 설정을 확인해 주세요.";
-      }
-    }
-
-    init();
-  </script>
-</body>
-</html>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>이현이 11개월 케이크 인트로</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #f7f1e9;
+  color: #594536;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+h2 {
+  text-align: center;
+}
+
+.upload {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.upload label {
+  background: #eee2d5;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.upload input {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.upload small {
+  display: block;
+  margin-top: 5px;
+}
+
+.screen {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #e7d9c8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+}
+
+.cell {
+  grid-column: span 2;
+  position: relative;
+  background: #d8c5b4;
+  opacity: 0;
+  transition: opacity .5s;
+  overflow: hidden;
+}
+
+/* 아래쪽 5개 중앙 정렬 */
+.cell:nth-child(7) {
+  grid-column: 2 / span 2;
+}
+
+.cell.active {
+  opacity: 1;
+}
+
+.cell video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #2c241f;
+}
+
+.month {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  background: rgba(0,0,0,.55);
+  color: white;
+  padding: 3px 5px;
+  font-size: 11px;
+  border-radius: 4px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+button {
+  background: #795c48;
+  color: white;
+  border: 0;
+  padding: 10px;
+  border-radius
